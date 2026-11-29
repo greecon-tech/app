@@ -3,7 +3,7 @@
 Status: first written 2026-10-18 for the work from 2026-10-10 to 2026-10-18; extended 2026-10-19 with
 the work that made the platform something a project manager can install and run (findings 29 to 42), and 2026-10-31 with
 guided setup, which lets a project manager with no engineering skills set a site up (findings 97 to 104), and 2026-11-01 with what an
-independent review of guided setup found (findings 105 to 111), and 2026-11-29 with the interface compared with its own definition (findings 112 to 117).
+independent review of guided setup found (findings 105 to 111), and 2026-11-29 with the interface compared with its own definition (findings 112 to 119).
 This is the honest ledger. It exists so that nobody has to guess whether a screen, a guide or a
 sentence in a sales conversation matches the running platform. Where the platform fell short of what
 it showed, it says so plainly.
@@ -14,9 +14,9 @@ the platform does updates this page in the same commit.
 
 ## 1. How things were checked
 
-- `npm run typecheck` and `npm test` for every package. At the time of writing: API 930 tests (91 of
-  them need a database), edge agent 162, edge simulator 1, GAIA core 117, shared 163, all passing. (The separate Modbus
-  driver service of the first pass is gone: its job is done inside the edge agent.)
+- `npm run typecheck` and `npm test` for every package. At the time of writing (2026-11-29, with a real PostgreSQL 16
+  for the tests that need one): API 948 tests, edge agent 181, edge simulator 1, GAIA core 117, shared 188, all passing.
+  (The separate Modbus driver service of the first pass is gone: its job is done inside the edge agent.)
 - A real PostgreSQL 16, not a fake, for the parts where a fake would hide the bug: the migration
   ledger and account safeguards, requests for access, sign-in, the messages outbox, chart history,
   staff and sessions, downloads, enrolment codes and the setup list, and the value totals. CI
@@ -282,6 +282,8 @@ true and not helpful. What changed is in `docs/28`, section 9, last paragraph.
 | 115 | The list of sites carried no numbers, though `docs/28` says each card has "the three numbers that matter for its kind". A client with several sites had to open each to see its solar power or its tank. | Medium | Fixed. Each site in a list carries up to three current readings (abnormal first); an out-of-date reading is left off, because a card has no room to show its age. `site-highlights.spec` (shared), `platform.highlights.spec` (API, including that an out-of-date or bad reading is never offered). |
 | 116 | The energy picture was drawn on a canvas made for four spokes, whatever the site had, and blown up to the width of the card: a site with solar and a grid connection sat in one corner of a card about 700 px tall. | Low | Fixed. Cropped to the spokes the site has, drawn at one scale, with its words beside it when there is room. Seen in a browser. |
 | 117 | Today (Greecon's team) put what the team needs to decide whether to call into one sentence ("Day 1. Online, version … Heard 20 seconds ago. Last reading just now. Open: 1 Act now."), and said nothing of how the sites divide between the four answers. | Low | Fixed. The facts are named pairs (Live, Box, Last reading, Open), and with more than one live site a line says how they divide. `pm-e2e.cjs` (106 checks, which read the same words). |
+| 118 | The person's menu (on every page) has a name that does not contain the words a person sees on it: the initials were text, and the name and the role ran together. WCAG 2.5.3 (Label in Name) asks that they do, and a speech-control user who says what they see would not reach it. axe-core 4.14.1 reports it as serious on every page a person is signed in to (175 combinations of page and appearance in the tour). | Medium | Fixed. The initials are drawn from an attribute, not from text, and the name and the role are two words. `a11y-audit.cjs`, 0 findings. |
+| 119 | A reading in words ("Running") was set at the size of a number, and at 200 % text it ran out of its card and over the label of the next. Found by the audit on the first pass of finding 112. | Low | Fixed. A reading that is a word is set smaller, a card is as wide as the text it holds (in rem, not pixels), and a name is never broken to make room for a badge. `a11y-audit.cjs`. |
 
 ## 3. Mistakes in our own first pass, caught by testing
 

@@ -20,12 +20,12 @@ export function UserMenu({ name, role, email, logout }: { name: string; role: st
   return (
     <details className="user-menu">
       <summary aria-label={`${name}, ${role}. Account menu`}>
-        <span className="user-menu__mark" aria-hidden="true">
-          {initialsOf(name)}
-        </span>
+        {/* The words a person sees must be in the accessible name, in order (WCAG 2.5.3, "Label in Name"). The initials are a picture of the name, not
+            more words, so they are drawn from an attribute (see .user-menu__mark in globals.css) and are not text; and the name and the role are
+            separated by a space, so that they are two words and not one. */}
+        <span className="user-menu__mark" data-initials={initialsOf(name)} aria-hidden="true" />
         <span className="user-menu__who">
-          <strong>{name}</strong>
-          <span>{role}</span>
+          <strong>{name}</strong> <span>{role}</span>
         </span>
       </summary>
       <div className="user-menu__panel">

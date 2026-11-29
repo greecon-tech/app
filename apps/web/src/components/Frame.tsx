@@ -4,6 +4,7 @@ import { actionsForFind, Audience, FindEntry, GREECON_COMPANY, GREECON_DOMAIN, p
 import { DismissMenus } from "./DismissMenus";
 import { Nav, SectionTabs } from "./Nav";
 import { QuickFind, QuickFindButton, QuickFindSearch } from "./QuickFind";
+import { SidebarToggle } from "./SidebarToggle";
 
 /**
  * The frame of every page (docs/28-ux-definition.md, section 5): on a desk, a bar on the left and the title and the person's menu above
@@ -49,11 +50,14 @@ export function Frame({
       <a className="skip-link" href="#main">
         Skip to the page
       </a>
-      <aside className="sidebar" aria-label="Main navigation">
-        <Link href={home} className="brand">
-          <img src={logo} alt="" width="22" height="31" />
-          <span>Greecon</span>
-        </Link>
+      <aside className="sidebar" id="sidebar" aria-label="Main navigation">
+        <div className="sidebar-head">
+          <Link href={home} className="brand">
+            <img src={logo} alt="" width="22" height="31" />
+            <span>Greecon</span>
+          </Link>
+          <SidebarToggle />
+        </div>
         <QuickFindButton variant="sidebar" />
         <Nav role={role} audience={audience} requestsWaiting={waiting} />
         <div className="sidebar-foot">

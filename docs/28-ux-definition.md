@@ -148,7 +148,7 @@ also has the three states in section 6: empty, loading and failed.
 
 | Pattern | Definition |
 |---|---|
-| **Shell** | Desktop: a left bar of 240 px (brand, destinations, a foot with the company, Help and Privacy), a header with the title and the person's menu, the page. Phone: a slim top bar (brand, page title, the person's menu) and the bottom bar of destinations (at least 56 px tall, icon and word, the current one marked by shape and weight as well as colour). |
+| **Shell** | Desktop: a left bar of 240 px (brand, destinations, a foot with the company, Help and Privacy), which stays in view while a long page is read and which the person can fold down to a rail of icons (72 px) with the button at its head, and open again; a header with the title and the person's menu, the page. A folded bar keeps every name for a screen reader and shows it beside the icon when it is pointed at or reached with the keyboard; the choice is the person's own, kept in their browser and put on the page before it is drawn, so it does not open for an instant at each load. On a phone there is nothing to fold. Phone: a slim top bar (brand, page title, the person's menu) and the bottom bar of destinations (at least 56 px tall, icon and word, the current one marked by shape and weight as well as colour). |
 | **The person's menu** | A small round mark with the initials; name and role beside it on a desk. Opens to Account, Help, Log out. It is a disclosure (`details`), so it works before the page's script has loaded; once it has, Escape closes it (and the focus goes back to its button) and so does going elsewhere. |
 | **Quick find** | **Ctrl+K** (**⌘K**), or **/**, or the Search button (a field at the top of the left bar on a desk, a magnifier in the top bar on a phone) opens one box, a modal dialog: the page behind it is inert, Escape closes it, the focus returns. It finds a page (only those the role may open), a site, for Greecon's team a client or a request, and an action, by what the person remembers of the name, in any order, without accents or capitals. Document 29, rule S5. |
 | **Header** | Title (one line), a sentence beneath, the main action at the right. No "Greecon Platform" over-line. |
@@ -266,6 +266,12 @@ as Greecon's team and as a client, on a desk and on a phone, in the light, the d
   one run-on sentence, and, with more than one live site, a line says how they divide between the four answers.
 - **The answer is the largest thing on a page**, set from one type scale (`docs/06`), tinted lightly with its own state; a site in a list
   carries its state down its left edge as well as in its word and shape. Numbers are set in tabular figures.
+- **The side bar folds.** On a desk a button at the head of the left bar folds it to a rail of icons, and opens it again, so the page can have the
+  room when the person wants it. It is the person's choice, kept in their own browser; a browser that refuses to keep it simply opens the bar
+  at the next load. The names stay for a screen reader and appear beside an icon on hover and on focus. The bar also stays in view as a long
+  page is read.
+- **The person's menu says what it shows.** Its name now contains the words a person sees on it (WCAG 2.5.3, Label in Name); a newer
+  axe-core reports it on every signed-in page.
 - **The front doors say what the product is for.** Sign in and Request access carry the sentence of section 1 of `docs/17` beside the form, and the
   sentence the Help page already uses about what Greecon does and does not do to a site (it only reads). Nothing is claimed beyond them.
 
