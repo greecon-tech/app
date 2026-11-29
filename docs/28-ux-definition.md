@@ -275,6 +275,12 @@ as Greecon's team and as a client, on a desk and on a phone, in the light, the d
 - **The front doors say what the product is for.** Sign in and Request access carry the sentence of section 1 of `docs/17` beside the form, and the
   sentence the Help page already uses about what Greecon does and does not do to a site (it only reads). Nothing is claimed beyond them.
 
+Checked on the final code, in a real browser against the real stack: the project manager's journey (106 checks), the Greecon team's (24), a
+customer's first day on an empty platform (33), guided setup (30), trouble in the field (22; its 25-minute wait for a silent box was not run),
+the side bar (30: it folds, is kept across pages and reloads, works from the keyboard, leaves a phone alone, and survives a browser that refuses
+storage), the tour over every screen (no findings) and the accessibility audit (no findings), and the five-role demo export, whose sign-in page,
+site cards and side bar were looked at in a browser too.
+
 Not changed, on purpose: the names of places and buttons (the guides print them from `scripts/docs/ui-labels.json`); the English-only
 interface (L12); a site kind for crops grown under solar panels (a seam, `docs/24`); and anything that would need real users to settle it.
 Not checked, and still open: a screen-reader pass, sunlight on a real phone, and sessions with real users (document 20, sections 9 and 10).
