@@ -255,12 +255,16 @@ label {
   min-height: 100vh;
 }
 
+/* The column: as tall as the page, in the bar's colour. What is in it is .sidebar-inner, which is what stays in view on a desk. */
 .sidebar {
+  border-right: 1px solid var(--line);
+  background: var(--bg-sidebar);
+}
+
+.sidebar-inner {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  border-right: 1px solid var(--line);
-  background: var(--bg-sidebar);
   padding: 18px 14px;
 }
 
@@ -383,11 +387,10 @@ button.sidebar-toggle:focus-visible {
     display: inline-flex;
   }
 
-  /* The bar stays in view while a long page is read, and scrolls inside itself if text is set so large that it no longer fits. */
-  .sidebar {
+  /* What is in the bar stays in view while a long page is read, and scrolls inside itself if text is set so large that it no longer fits. */
+  .sidebar-inner {
     position: sticky;
     top: 0;
-    align-self: start;
     height: 100vh;
     max-height: 100dvh;
     overflow-y: auto;
@@ -406,7 +409,7 @@ button.sidebar-toggle:focus-visible {
   }
 
   /* Not a scroll box while folded: a box that scrolls clips what is drawn outside it, and the names are drawn outside it. Five icons always fit. */
-  html[data-sidebar="collapsed"] .sidebar {
+  html[data-sidebar="collapsed"] .sidebar-inner {
     align-items: center;
     padding-inline: 10px;
     overflow: visible;
@@ -2935,12 +2938,16 @@ main:focus {
     bottom: 0;
     left: 0;
     z-index: 30;
-    flex-direction: row;
-    gap: 0;
     border-top: 1px solid var(--line);
     border-right: 0;
     border-bottom: 0;
     padding: 0 0 env(safe-area-inset-bottom);
+  }
+
+  .sidebar-inner {
+    flex-direction: row;
+    gap: 0;
+    padding: 0;
   }
 
   .sidebar .brand,

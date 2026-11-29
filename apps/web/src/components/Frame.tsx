@@ -51,21 +51,24 @@ export function Frame({
         Skip to the page
       </a>
       <aside className="sidebar" id="sidebar" aria-label="Main navigation">
-        <div className="sidebar-head">
-          <Link href={home} className="brand">
-            <img src={logo} alt="" width="22" height="31" />
-            <span>Greecon</span>
-          </Link>
-          <SidebarToggle />
-        </div>
-        <QuickFindButton variant="sidebar" />
-        <Nav role={role} audience={audience} requestsWaiting={waiting} />
-        <div className="sidebar-foot">
-          <p>{GREECON_COMPANY}</p>
-          <span>{GREECON_DOMAIN}</span>
-          <span className="sidebar-foot__links">
-            <Link href="/help">Help</Link> · <Link href="/privacy">Privacy</Link>
-          </span>
+        {/* The aside is the whole column, as tall as the page and in the bar's colour; what is inside it is what stays in view as the page is read. */}
+        <div className="sidebar-inner">
+          <div className="sidebar-head">
+            <Link href={home} className="brand">
+              <img src={logo} alt="" width="22" height="31" />
+              <span>Greecon</span>
+            </Link>
+            <SidebarToggle />
+          </div>
+          <QuickFindButton variant="sidebar" />
+          <Nav role={role} audience={audience} requestsWaiting={waiting} />
+          <div className="sidebar-foot">
+            <p>{GREECON_COMPANY}</p>
+            <span>{GREECON_DOMAIN}</span>
+            <span className="sidebar-foot__links">
+              <Link href="/help">Help</Link> · <Link href="/privacy">Privacy</Link>
+            </span>
+          </div>
         </div>
       </aside>
       <div className="workspace">
