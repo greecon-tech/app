@@ -18,6 +18,25 @@ from `globals.css`'s `font-family`.
 Headings are Title Case; body text, buttons, and labels are sentence case. "greecon.earth" is
 always lowercase, in running text and in links.
 
+### The type scale
+
+A size is chosen from this scale (`:root` in `globals.css`), not invented per component. Hierarchy on a page is
+read by size: the answer is the largest thing, a number is next, a label the smallest.
+
+| Token | Size | Used for |
+|---|---|---|
+| `--text-display` | 1.9 to 2.7 rem, follows the width of the screen | The promise beside the sign-in form, and nowhere else: the only sentence set larger than an answer |
+| `--text-answer` | 1.55 to 2.2 rem, follows the width of the screen | The answer on a page (the status card's sentence) |
+| `--text-figure` | 2 rem | The number on a reading card |
+| `--text-2xl` | 1.85 rem | The page title |
+| `--text-xl` | 1.4 rem | A number on a site's card; the energy sentence |
+| `--text-lg` | 1.15 rem | A site's name in a list; a chart's latest value |
+| `--text-sm` | 0.85 rem | Labels, notes, ages, the meta line under a card |
+| `--text-xs` | 0.75 rem (12 px) | Names of figures (`Solar production`, `Last reading`). Never smaller: `ux-tour.cjs` fails any text under 12 px |
+
+Every number the product shows is set in tabular figures (`font-variant-numeric: tabular-nums`), so figures
+line up in a column and do not jitter as they change.
+
 ## Colors
 
 Exact tokens from the brand palette, defined in `globals.css`'s `:root`:
@@ -73,6 +92,10 @@ status indicator.
 ## UI Rules
 
 - Flat over boxed: subtle 1px borders and hover-triggered elevation, not heavy tinted card backgrounds.
+  The one card that is tinted is the answer (the status card at the top of the Overview, a site and Today): it
+  carries a light, flat tint of its own state, as its own layer and never a gradient. The word and the shape beside it
+  say the same fact, so the colour is never the only cue. A row in a list of sites, and a site on Today, carries its state
+  down its left edge in the same way (dashed for Unknown, as everywhere else).
 - Generous whitespace and hover affordances (row highlight, active-nav state) over dense chrome.
 - Keep cards to operational data, repeated items, and dialogs.
 - Avoid neon colors, startup gradients, flashy motion, glassmorphism, excessive shadows, and hype copy.

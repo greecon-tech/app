@@ -7,7 +7,7 @@ import { ValueView } from "./ValueView";
 export function ValueSection({ value, siteId, profile, periodHref }: { value: SiteValue; siteId: string; profile?: SiteProfile; periodHref?: (period: string) => string }) {
   return (
     <ValueView value={value} periodHref={periodHref} canEdit={profile !== undefined}>
-      {profile ? <SiteProfileForm siteId={siteId} profile={profile} /> : null}
+      {profile ? <SiteProfileForm siteId={siteId} profile={profile} startOpen={false} /> : null}
     </ValueView>
   );
 }

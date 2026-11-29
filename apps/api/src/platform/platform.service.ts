@@ -14,6 +14,7 @@ import {
   Asset,
   AutomationRule,
   CanonicalPointName,
+  canonicalPointLabels,
   CurrencyCode,
   currencyCodes,
   CommandAckMessage,
@@ -42,6 +43,7 @@ import {
   RuleExecutionMode,
   RulePriorityLevel,
   Site,
+  SiteHighlight,
   SiteProfile,
   SiteValue,
   StaffMember,
@@ -55,6 +57,7 @@ import {
   deriveEnergyFlow,
   alertPriority,
   alertPriorityWords,
+  chooseSiteHighlights,
   describeAge,
   describeConnection,
   describeSource,
@@ -123,8 +126,9 @@ export interface OverviewReading {
 }
 
 /** A site as it is shown: its record with status computed from the evidence, its own health, and
- * when it last reported (absent if it never has). */
-export type SiteView = Site & { health: SiteHealth; lastReadingAtUtc?: string };
+ * when it last reported (absent if it never has). In a list of sites it also carries the few current
+ * numbers worth printing on its card (`highlights`); the site's own page has the whole set of readings. */
+export type SiteView = Site & { health: SiteHealth; lastReadingAtUtc?: string; highlights?: SiteHighlight[] };
 
 /** A point's latest reading, with its age, whether it can still be relied on, and, for a current
  * reading, whether the rules judge it abnormal. */
@@ -1716,7 +1720,21 @@ export class PlatformService implements OnModuleInit, OnApplicationBootstrap, On
   /** The tenant's sites with their status computed from what is known, not from a label stored
    * when the site was created, plus each site's own health and when it last reported. */
   listSites(principal: Principal, nowMs: number = Date.now()): SiteView[] {
-    return this.scope(this.sites, principal.tenantId).map((stored) => this.assessSite(stored, nowMs));
+    return this.scope(this.sites, principal.tenantId).map((stored) => ({ ...this.assessSite(stored, nowMs), highlights: this.highlightsOf(stored, nowMs) }));
+  }
+
+  /** The few numbers to print on a site's card: only readings that are current (an old number on a card has no room to show its
+   * age, so it is left out, and the card's own "last reading" line and state say the rest), and only those that are numbers a person
+   * can read at a glance. Which of them is for `chooseSiteHighlights` to say. */
+  private highlightsOf(site: Site, nowMs: number): SiteHighlight[] {
+    const candidates = this.latestReadings(this.telemetry.filter((item) => item.tenantId === site.tenantId && item.siteId === site.id))
+      .filter((item) => typeof item.value === "number" && item.quality !== "BAD")
+      .flatMap((item) => {
+        const view = this.viewReading(item, nowMs);
+        if (view.freshness !== "current") return [];
+        return [{ canonicalName: item.canonicalName, label: canonicalPointLabels[item.canonicalName], value: item.value as number, unit: item.unit, concern: view.concern }];
+      });
+    return chooseSiteHighlights(candidates);
   }
 
   siteDetail(siteId: string, principal: Principal, nowMs: number = Date.now()) {

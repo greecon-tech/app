@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { GREECON_PUBLIC_EMAILS } from "@greecon/shared";
+import { AuthBrand } from "../../components/AuthBrand";
 import { LoginForm } from "../../components/LoginForm";
 import { SUSPENDED_SENTENCE } from "../../lib/refusals";
 
@@ -11,9 +12,9 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const ended = params.ended === "1";
   const suspended = params.suspended === "1";
   return (
-    <main className="login-page">
+    <main className="login-page login-page--split">
+      <AuthBrand />
       <section className="login-panel" aria-label="Secure access">
-        <img src={`${process.env.NEXT_BASE_PATH ?? ""}/greecon-logo.svg`} alt="Greecon" width="32" height="45" />
         <div>
           <p className="eyebrow">Secure platform access</p>
           <h1>Greecon Platform</h1>

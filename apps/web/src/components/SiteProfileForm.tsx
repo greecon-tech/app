@@ -9,8 +9,12 @@ const toNumberOrNull = (text: string): number | null => (text.trim() === "" ? nu
 
 /** What this site pays and what it used before, in the site's own words. Nothing has a default: the
  * prices come from the latest bill and the baseline from last year's. Blank means "not set", and the
- * platform then shows the quantities and says what is needed for money. */
-export function SiteProfileForm({ siteId, profile }: { siteId: string; profile: SiteProfile }) {
+ * platform then shows the quantities and says what is needed for money.
+ *
+ * `startOpen` says whether the form is drawn open. In the setup list, where entering prices is the step being
+ * done, it opens while nothing is set. On the site's own page it stays closed: the prices are entered once, and a
+ * form of eight fields is not what a person who came to see how the site is doing needs to scroll past. */
+export function SiteProfileForm({ siteId, profile, startOpen }: { siteId: string; profile: SiteProfile; startOpen?: boolean }) {
   const [currency, setCurrency] = useState<CurrencyCode>(profile.currency);
   const [importPrice, setImportPrice] = useState(toField(profile.importPricePerKwh));
   const [exportPrice, setExportPrice] = useState(toField(profile.exportPricePerKwh));
@@ -48,7 +52,7 @@ export function SiteProfileForm({ siteId, profile }: { siteId: string; profile: 
   }
 
   return (
-    <details className="limits" open={!anySet}>
+    <details className="limits" open={startOpen ?? !anySet}>
       <summary>{anySet ? "Prices and baseline" : "Enter prices and baseline"}</summary>
       <form onSubmit={submit} className="limits__form">
         <label>

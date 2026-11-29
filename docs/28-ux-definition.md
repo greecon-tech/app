@@ -111,7 +111,7 @@ also has the three states in section 6: empty, loading and failed.
 
 | Page | Question | Contents, in order | Main action |
 |---|---|---|---|
-| **Today** | "Is every customer all right, and what do I do today?" | One sentence of answer ("All 5 sites are fine" / "2 of 5 sites need a look"); **Needs a look**: sites that are not Stable, worst first, each with the client, the site, what is wrong, the box, the last reading; **Requests waiting** (the newest three); **Being set up** (sites not yet commissioned, by client); a line "N sites are fine" that opens the whole list | Open (a client's account) |
+| **Today** | "Is every customer all right, and what do I do today?" | One sentence of answer ("All 5 sites are fine" / "2 of 5 sites need a look"), and, with more than one live site, how they divide between the four answers; **Needs a look**: sites that are not Stable, worst first, each with the client, the site, what is wrong, and its facts as named pairs (Live: day N; Box; Last reading; Open: alerts); **Requests waiting** (the newest three); **Being set up** (sites not yet commissioned, by client); a line "N sites are fine" that opens the whole list | Open (a client's account) |
 | **Clients** | "Which customers do we have, and which do I open?" | Search; "Onboard a client" (a panel that opens on demand: company, owner name, owner email); the table: client, sites, people, state; per row **Open for setup** and a "More" menu (the people, with the password reset; Suspend or Activate); Greecon's own accounts folded away | Open for setup |
 | **Requests** | "Who has asked for Greecon?" | Each request: company, person, contact, site type, place, message, when; **Contacted**, **Onboarded**, **Declined** | Onboard (opens the Clients form filled in) |
 | **Team** | "Who in Greecon can open customers' accounts?" | The people with access; adding a person (the owner only: name, email, a temporary password shown once); turn off, turn on, reset | Add to the team |
@@ -124,8 +124,8 @@ also has the three states in section 6: empty, loading and failed.
 | Page | Question | Contents, in order | Main action |
 |---|---|---|---|
 | **Overview** | "Is everything all right, and what needs me?" | The answer (headline in words, shape and colour, how many sites report and when worked out, "How is this calculated?"); **Needs you** (open alerts: priority, what, where, since when, what to do first; "Open alerts"); **Sites** (one card each); **Energy now** (the flow picture of one site, named, with a row of buttons to choose when there are several); **Value** (what the solar kept on site and what water costs, at your own prices, with "Details") | Open the alerts |
-| **Sites** | "Which of my sites need a look?" | One card per site: name, place, status, last reading, the three numbers that matter for its kind | Open a site; **Add a site** (owner, administrator) |
-| **A site** | "How is this site, today?" | The answer for the site (word, shape, one sentence, age of the last reading); **Needs you here** (its open alerts); **Energy now** (the flow picture, animated from measured values); **Value** (its figure; prices behind "Your prices"); **Readings now** (the ones with something to say first, the rest behind "Show every reading"); **Trends** (up to six small charts, "All trends"); **Equipment** (each device: name, kind, state, last heard); **Recently cleared here**. For owner, administrator and Greecon's team: **Equipment and readings**, **Setup list** and **Handover sheet**, one step away | Acknowledge, on the Alerts page |
+| **Sites** | "Which of my sites need a look?" | One card per site, worst first: name, place, status, last reading, and up to three numbers that matter for its kind. Only readings that are current are printed (a card has no room to show an age, so an out-of-date number is left off, never shown as if it were now); one the rules judge abnormal comes first, because it is why the card says what it says | Open a site; **Add a site** (owner, administrator) |
+| **A site** | "How is this site, today?" | The answer for the site (word, shape, one sentence, age of the last reading); **Needs you here** (its open alerts); **Energy now** (the flow picture, animated from measured values); **Value** (its figure; the prices behind **Enter prices and baseline**, closed on this page, and open in the setup list while none are set); **Readings now** (the ones with something to say first, the rest behind "Show every reading"; an on/off reading is a word: Running, Stopped, Online, never "1.0 state"); **Trends** (up to six small charts, "All trends"; on/off readings are not drawn as a line, and until there are three readings for a line to join, one sentence says so instead of six near-empty charts); **Equipment** (each device: name, kind, state, last heard); **Recently cleared here**. For owner, administrator and Greecon's team: **Equipment and readings**, **Setup list** and **Handover sheet**, one step away | Acknowledge, on the Alerts page |
 | **Alerts** | "What is wrong now, what do I do first, what has cleared?" | **Active**: a card each (priority word and shape, what, site, since when, what to do first, **Acknowledge**); **Recently cleared** | Acknowledge |
 | **Reports: Downloads** | "Can I have my data?" | Readings, alerts, audit log, the account (as in `docs/launch/05-runbooks.md`, R11) | Download |
 | **Reports: Trends** | "How has it been?" | Range (24 hours, 7 days, 30 days, quarter), site, charts by kind with their normal band | none |
@@ -244,3 +244,31 @@ a keyboard that reaches everything and shows where it is, first-day pages that e
 has sent nothing yet), Privacy drawn inside the app for a signed-in person, and distinct titles for Downloads and Trends. Trouble run in a real
 browser (`field-trouble.cjs`) added: a sentence for each reason a person is turned away, a question before a client is suspended, dimmed
 disabled controls, a "More" menu that opens in its row, and the time a message is due on the viewer's own clock.
+
+Refined on 2026-11-29, after the pages were set beside their own definition and the running platform was looked at screen by screen,
+as Greecon's team and as a client, on a desk and on a phone, in the light, the dark and "increase contrast". What changed, and why:
+
+- **A site's card carries its numbers.** This section always said so ("the three numbers that matter for its kind"); the card had none.
+  Each site in a list now carries up to three of its current readings, abnormal first, then solar, battery, consumption, grid, tank,
+  flow, soil, air, in that order. An out-of-date reading is left off, never shown (a card has no room for its age).
+- **An on/off reading is a word.** A running pump read "Pump status 1.0 state". It reads Running or Stopped, a gateway Online or
+  Offline, a command On or Off (`reading-words.ts`). An on/off reading is not drawn as a line between 0 and 1.
+- **The prices are behind their disclosure on the site's page**, as this section said. They sat open on every site with no prices yet,
+  and a form of nine fields pushed the readings and the trends down the page. In the setup list, where entering them is the step, they open
+  while none are set. The label did not change (**Enter prices and baseline**), because the guides print it.
+- **A new site's trends say what is true.** With fewer than three readings a line has nothing to join, and six cards each holding one dot on an
+  axis whose two ends read the same time looked broken. One sentence says how many readings have arrived and that the charts appear as
+  more do.
+- **The energy picture is drawn for the spokes the site has.** It was drawn on a canvas made for four, so a site with solar and a grid
+  connection sat in one corner of a card 700 px tall. It is cropped to what is on it, at one scale, with its words beside it when there
+  is room.
+- **Greecon's team: Today.** Each site that needs a look gives its facts as named pairs (Live: day N; Box; Last reading; Open) instead of
+  one run-on sentence, and, with more than one live site, a line says how they divide between the four answers.
+- **The answer is the largest thing on a page**, set from one type scale (`docs/06`), tinted lightly with its own state; a site in a list
+  carries its state down its left edge as well as in its word and shape. Numbers are set in tabular figures.
+- **The front doors say what the product is for.** Sign in and Request access carry the sentence of section 1 of `docs/17` beside the form, and the
+  sentence the Help page already uses about what Greecon does and does not do to a site (it only reads). Nothing is claimed beyond them.
+
+Not changed, on purpose: the names of places and buttons (the guides print them from `scripts/docs/ui-labels.json`); the English-only
+interface (L12); a site kind for crops grown under solar panels (a seam, `docs/24`); and anything that would need real users to settle it.
+Not checked, and still open: a screen-reader pass, sunlight on a real phone, and sessions with real users (document 20, sections 9 and 10).

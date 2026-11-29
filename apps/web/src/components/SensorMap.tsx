@@ -1,4 +1,4 @@
-import { readingStatus } from "../lib/readings";
+import { readingStatus, readingText } from "../lib/readings";
 import { normalizeStatus, StatusBadge } from "./StatusBadge";
 
 interface SensorMapDevice {
@@ -18,6 +18,8 @@ interface SensorMapPoint {
   deviceId: string;
   label: string;
   unit: string;
+  /** Lets an on/off point be said in words ("Running") instead of as a number. */
+  canonicalName?: string;
 }
 
 interface SensorMapReading {
@@ -130,13 +132,14 @@ export function SensorMap({
                 ) : (
                   devicePoints.map((point) => {
                     const reading = readingByPoint.get(point.id);
+                    const shown = reading ? readingText(point.canonicalName ?? "", reading.value, point.unit) : undefined;
                     return (
                       <div className="sensor-node__reading" key={point.id}>
                         <span>{point.label}</span>
                         <div className="sensor-node__reading-value">
                           <strong>
-                            {reading ? formatValue(reading.value) : "—"}
-                            {point.unit ? <small> {point.unit}</small> : null}
+                            {shown ? shown.text : "—"}
+                            {shown ? (shown.unit ? <small> {shown.unit}</small> : null) : point.unit && point.unit !== "state" ? <small> {point.unit}</small> : null}
                           </strong>
                           {reading ? <ReadingChip reading={reading} /> : <span className="muted">No data</span>}
                         </div>
@@ -202,11 +205,6 @@ function worstBucket(device: SensorMapDevice, points: readonly SensorMapPoint[],
 function formatDeviceType(deviceType: string): string {
   const spaced = deviceType.replace(/_/g, " ");
   return spaced.charAt(0).toUpperCase() + spaced.slice(1);
-}
-
-function formatValue(value: number | boolean | string): string {
-  if (typeof value === "number") return value.toFixed(1);
-  return String(value);
 }
 
 function formatTimestamp(timestampUtc: string): string {

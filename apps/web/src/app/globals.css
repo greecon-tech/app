@@ -73,6 +73,17 @@
   --radius-lg: 24px;
   --radius-pill: 999px;
 
+  /* The type scale. A size is chosen from here, so the product has a few sizes used the same way on every page (the answer is the
+     largest thing on a page, a number is next, a label the smallest) and not one invented per component. */
+  --text-xs: 0.75rem;
+  --text-sm: 0.85rem;
+  --text-lg: 1.15rem;
+  --text-xl: 1.4rem;
+  --text-2xl: 1.85rem;
+  --text-answer: clamp(1.55rem, 1.1rem + 1.5vw, 2.2rem);
+  --text-figure: 2rem;
+  --text-display: clamp(1.9rem, 1.2rem + 1.7vw, 2.7rem);
+
   /* The page says it can be light or dark, so scrollbars, form controls and the browser's own pages follow the person's setting. */
   color-scheme: light dark;
 
@@ -96,6 +107,20 @@ body {
   line-height: 1.5;
   letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Figures line up in a column and do not jitter as they change: every number the product shows is set in tabular figures. */
+.metric-card__value,
+.chart-card__latest,
+.health__meta,
+.today-facts dd,
+.site-row__facts dd,
+.site-row__meta,
+.ef-value,
+.ef-sub,
+time {
+  font-variant-numeric: tabular-nums;
 }
 
 a {
@@ -361,15 +386,17 @@ p {
 
 h1 {
   margin: 4px 0 0;
-  font-size: 1.7rem;
+  font-size: var(--text-2xl);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
 }
 
 h2 {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   font-weight: 600;
+  letter-spacing: -0.005em;
 }
 
 h3 {
@@ -540,9 +567,10 @@ main {
 
 .metric-card {
   display: grid;
-  gap: 14px;
-  min-height: 148px;
-  padding: 16px;
+  align-content: start;
+  gap: 10px;
+  min-height: 0;
+  padding: 14px 16px 12px;
   transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
 
@@ -568,18 +596,22 @@ main {
   }
 }
 
+/* The word that names the reading and, when it has something to say, the word beside it ("Out of date", "Critical"). When the card is too narrow
+   for both on one line the second goes under the first: a name is never broken in the middle of a word to make room for a badge. */
 .metric-card__header {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: 6px 12px;
 }
 
 .metric-card__header p {
   margin: 0;
   color: var(--muted);
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   font-weight: 500;
+  overflow-wrap: normal;
 }
 
 .metric-card__value {
@@ -588,16 +620,19 @@ main {
   gap: 6px;
 }
 
+/* The number is what the card is for: the largest thing on it, its unit small and quiet beside it. */
 .metric-card__value span {
-  font-size: 1.7rem;
+  font-size: var(--text-figure);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
 }
 
 .metric-card__value small {
-  color: var(--faint);
-  font-size: 0.82rem;
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
+
 
 .site-map-block {
   display: grid;
@@ -978,18 +1013,42 @@ main {
 
 .site-row {
   display: grid;
-  grid-template-columns: minmax(180px, 1.1fr) minmax(220px, 1.6fr) minmax(130px, 0.7fr);
-  gap: 12px;
-  align-items: center;
+  grid-template-columns: minmax(170px, 1fr) minmax(200px, 1.25fr) minmax(220px, 1.3fr);
+  gap: 8px 24px;
+  align-items: start;
   border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 12px 14px;
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  padding: 14px 18px 14px 16px;
   transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+/* The state, again, as a colour down the edge of the card: a list of sites is read worst-first by its edge before its words. Never the only cue:
+   the word and the shape beside it say the same. */
+.site-row--stable {
+  border-left-color: var(--ok-fg);
+}
+
+.site-row--attention {
+  border-left-color: var(--warning-fg);
+}
+
+.site-row--action {
+  border-left-color: var(--critical-fg);
+}
+
+.site-row--unknown {
+  border-left-style: dashed;
+  border-left-color: var(--unknown-fg);
 }
 
 .site-row:hover,
 .site-row:focus-visible {
-  border-color: var(--line-strong);
+  /* Not the border-color shorthand: the left edge is the site's state and keeps its colour. */
+  border-top-color: var(--line-strong);
+  border-right-color: var(--line-strong);
+  border-bottom-color: var(--line-strong);
   box-shadow: var(--shadow-card);
 }
 
@@ -1193,8 +1252,19 @@ tbody tr:hover {
 }
 
 .chart-card__latest {
-  font-size: 1.1rem;
+  font-size: var(--text-lg);
   font-weight: 600;
+}
+
+/* With too few readings to draw a line the card is short, and says so in words rather than showing a lone dot on an empty axis. */
+.chart-card--short .chart-card__latest {
+  font-size: var(--text-xl);
+}
+
+.chart-card__short {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
 
 .chart-card__latest small {
@@ -1395,6 +1465,119 @@ tbody tr:hover {
   flex: 1;
 }
 
+/* The front doors (sign in, request access): the product's own sentence beside the form, in the colours of the rest of the product and with no
+   picture, because the sentence is the design. On a phone it is a short band above the form; on a desk it is the left half of the screen. */
+.login-page--split {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  place-items: stretch;
+  gap: 0;
+  padding: 0;
+  background: var(--bg);
+}
+
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 20px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-sidebar);
+}
+
+.login-brand__mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.login-brand__mark img {
+  width: 24px;
+  height: 34px;
+}
+
+.login-brand__promise {
+  max-width: 34ch;
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.login-brand__reads,
+.login-brand__foot {
+  display: none;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.login-brand__foot {
+  color: var(--faint);
+  font-size: var(--text-xs);
+}
+
+.login-page--split .login-panel {
+  width: min(460px, 100%);
+  justify-self: center;
+  align-self: start;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 28px 20px 40px;
+}
+
+@media (min-width: 960px) {
+  .login-page--split {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .login-brand {
+    gap: 24px;
+    padding: 56px clamp(40px, 6vw, 96px) 40px;
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+
+  .login-brand__mark img {
+    width: 32px;
+    height: 45px;
+  }
+
+  .login-brand__message {
+    display: grid;
+    gap: 20px;
+    margin-top: clamp(32px, 14vh, 140px);
+  }
+
+  .login-brand__promise {
+    max-width: 22ch;
+    font-size: var(--text-display);
+    line-height: 1.18;
+    letter-spacing: -0.02em;
+  }
+
+  .login-brand__reads,
+  .login-brand__foot {
+    display: block;
+  }
+
+  .login-brand__foot {
+    margin-top: auto;
+  }
+
+  .login-page--split .login-panel {
+    align-self: center;
+    padding: 56px clamp(24px, 5vw, 72px);
+  }
+}
+
 @media (max-width: 900px) {
   .app-shell {
     grid-template-columns: 1fr;
@@ -1423,46 +1606,85 @@ tbody tr:hover {
 
 /* ---- Answer-first overview ------------------------------------------------------------------ */
 
+/* The answer is the largest thing on the page and the first thing read. Its colour is a tint of the state laid over the card (the word and the
+   shape beside it carry the same fact for anyone who does not see colour), so the page feels as the answer is before a word is read. */
 .health {
+  position: relative;
+  isolation: isolate;
   display: grid;
   justify-items: start;
-  gap: 10px;
+  gap: 12px;
   border: 1px solid var(--line);
   border-left-width: 6px;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-lg);
   background: var(--bg-card);
-  padding: 20px 24px;
+  padding: 24px 32px 22px 28px;
 }
 
+/* The tint is its own layer between the card and what is written on it, so it is one flat colour and never a gradient. */
+.health::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--health-tint, transparent);
+  pointer-events: none;
+}
+
+/* A light tint: the state's own colour at 7%, which is enough to feel and too little to read by. A browser without color-mix draws no tint at all,
+   and the word, the shape and the edge still say the state. */
 .health--stable {
+  --health-tint: color-mix(in srgb, var(--ok-fg) 7%, transparent);
   border-left-color: var(--ok-fg);
 }
 
 .health--attention {
+  --health-tint: color-mix(in srgb, var(--warning-fg) 7%, transparent);
   border-left-color: var(--warning-fg);
 }
 
 .health--action {
+  --health-tint: color-mix(in srgb, var(--critical-fg) 7%, transparent);
   border-left-color: var(--critical-fg);
 }
 
 .health--unknown {
+  --health-tint: color-mix(in srgb, var(--unknown-fg) 6%, transparent);
   border-left-style: dashed;
   border-left-color: var(--unknown-fg);
 }
 
+.health .status {
+  min-height: 28px;
+  padding: 3px 12px 3px 10px;
+  font-size: var(--text-sm);
+}
+
 .health__headline {
   margin: 0;
-  font-size: 1.6rem;
+  max-width: 36ch;
+  font-size: var(--text-answer);
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
 .health__meta {
   margin: 0;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
+}
+
+/* How the sites divide between the four answers, worst first (Today, for Greecon's team). */
+.health__spread {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .health__reasons {
@@ -1546,20 +1768,66 @@ tbody tr:hover {
   gap: 4px 10px;
 }
 
+.site-row__who,
 .site-row__state,
+.site-row__figures,
 .site-row__meta {
   display: grid;
   justify-items: start;
+  align-content: start;
   gap: 4px;
+  min-width: 0;
 }
 
-.site-row__state p,
-.site-row__meta {
-  font-size: 0.86rem;
+.site-row__who strong {
+  font-size: var(--text-lg);
+  line-height: 1.25;
 }
 
+.site-row__who p,
 .site-row__state p {
   margin: 0;
+  font-size: var(--text-sm);
+}
+
+.site-row__figures {
+  gap: 8px;
+}
+
+.site-row__meta {
+  font-size: var(--text-sm);
+}
+
+/* The few numbers worth printing on a site's card, each with the word for what it is: the evidence under the state, readable at a glance. */
+.site-row__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin: 0;
+}
+
+.site-row__facts div {
+  display: grid;
+  gap: 1px;
+}
+
+.site-row__facts dt {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.site-row__facts dd {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.site-row__facts dd small {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
 }
 
 .metric-card--stale .metric-card__value {
@@ -1567,7 +1835,7 @@ tbody tr:hover {
 }
 
 .metric-card__note {
-  font-size: 0.84rem;
+  font-size: var(--text-xs);
 }
 
 /* ---- Navigation: five places, tabs within, account apart ------------------------------------ */
@@ -1703,8 +1971,9 @@ tbody tr:hover {
 
 .energy-flow__headline {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: var(--text-xl);
   font-weight: 600;
+  letter-spacing: -0.01em;
   color: var(--text);
   display: flex;
   flex-wrap: wrap;
@@ -1712,13 +1981,38 @@ tbody tr:hover {
   gap: var(--space-2);
 }
 
+/* The drawing is cropped to the spokes a site has (see EnergyFlow.tsx), and shown at one scale whatever it holds: a site with two spokes gets a
+   smaller drawing, not the same drawing blown up to fill the card. It shrinks on a narrow screen, and never grows past its own size. */
 .energy-flow__diagram {
   display: block;
-  width: 100%;
-  max-width: 520px;
+  width: min(100%, calc(var(--ef-width, 420) * 1.3px));
   height: auto;
   margin-inline: auto;
   overflow: visible;
+}
+
+/* A picture that has the page (or its card) to itself has its words beside it when there is room, and under them when there is not, so the card is
+   as tall as the drawing and no taller. It is a wrapping row, so no screen width has to be named. Pictures side by side in a grid stay stacked:
+   each has only a column to itself. */
+.energy-flow--beside {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4) var(--space-16);
+}
+
+.energy-flow--beside .energy-flow__caption {
+  flex: 1 1 18rem;
+  max-width: 32rem;
+}
+
+.energy-flow--beside .energy-flow__diagram {
+  flex: 0 1 auto;
+  margin-inline: 0;
+}
+
+.energy-flow--beside .energy-flow__notes {
+  flex: 1 1 100%;
 }
 
 .energy-flow__notes {
@@ -2695,9 +2989,52 @@ main:focus {
   align-items: start;
   gap: 8px 18px;
   border: 1px solid var(--line);
+  border-left-width: 4px;
   border-radius: var(--radius-md);
   background: var(--bg-card);
-  padding: 14px 16px;
+  padding: 16px 18px 16px 16px;
+}
+
+/* A site that needs a look carries its state down the edge of its row, the same as a site in a client's list. */
+.today-item--attention {
+  border-left-color: var(--warning-fg);
+}
+
+.today-item--action {
+  border-left-color: var(--critical-fg);
+}
+
+.today-item--unknown {
+  border-left-style: dashed;
+  border-left-color: var(--unknown-fg);
+}
+
+/* What the team needs to decide whether to call, one fact to a line with its name, instead of one long sentence. */
+.today-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, max-content));
+  gap: 6px 28px;
+  margin: 4px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.today-facts div {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+
+.today-facts dt {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.today-facts dd {
+  margin: 0;
+  font-size: var(--text-sm);
 }
 
 .today-item__main {
@@ -3522,8 +3859,20 @@ body:has(dialog.find[open]) {
   .metric-card,
   .panel,
   .login-panel,
-  .site-row {
+  .site-row,
+  .today-item,
+  .health {
     border-width: 2px;
+  }
+
+  /* The state's edge stays the widest line on its card. */
+  .site-row,
+  .today-item {
+    border-left-width: 6px;
+  }
+
+  .health {
+    border-left-width: 8px;
   }
 }
 

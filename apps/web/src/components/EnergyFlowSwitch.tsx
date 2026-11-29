@@ -24,7 +24,7 @@ export function EnergyFlowSwitch({ entries }: { entries: Array<{ siteId: string;
       ) : (
         <h3 className="energy-flows__site">{entry.siteName}</h3>
       )}
-      <EnergyFlow flow={entry.flow} siteName={entry.siteName} />
+      <EnergyFlow flow={entry.flow} siteName={entry.siteName} beside />
     </div>
   );
 }

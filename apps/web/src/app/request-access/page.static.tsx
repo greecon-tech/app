@@ -1,12 +1,14 @@
 // Static-export twin of page.tsx (see apps/web/scripts/build-static.sh). The static demo has no server
 // to send a request to, so it says how to reach Greecon instead of showing a form that cannot work.
+import { AuthBrand } from "../../components/AuthBrand";
+
 export const metadata = { title: "Request access" };
 
 export default function RequestAccessPage() {
   return (
-    <main className="login-page">
+    <main className="login-page login-page--split">
+      <AuthBrand />
       <section className="login-panel" aria-label="Request access">
-        <img src={`${process.env.NEXT_BASE_PATH ?? ""}/greecon-logo.svg`} alt="Greecon" width="32" height="45" />
         <div>
           <p className="eyebrow">New to Greecon</p>
           <h1>Request access</h1>

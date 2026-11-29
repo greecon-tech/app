@@ -38,6 +38,10 @@ export default async function TodayPage() {
 
   const worst: HealthState = needLook.reduce<HealthState>((state, row) => worseState(state, row.state), "stable");
   const state: HealthState = live.length === 0 ? "unknown" : worst;
+  // How the live sites divide between the four answers, worst first: the shape of the fleet at a glance, under the one sentence.
+  const spread = (["action", "unknown", "attention", "stable"] as const)
+    .map((answer) => ({ answer, count: live.filter((row) => row.state === answer).length }))
+    .filter((entry) => entry.count > 0);
   const headline =
     live.length === 0
       ? "No customer site is live yet."
@@ -52,6 +56,15 @@ export default async function TodayPage() {
         <p className="health__headline" role="status">
           {headline}
         </p>
+        {live.length > 1 ? (
+          <ul className="health__spread" aria-label="Live sites by answer">
+            {spread.map((entry) => (
+              <li key={entry.answer}>
+                <StatusBadge status={HEALTH_LABELS[entry.answer]} label={`${entry.count} ${HEALTH_LABELS[entry.answer]}`} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <p className="health__meta">
           {`${live.length} ${sitesWord(live.length)} live · ${settingUp.length} being set up · ${waiting.length} ${waiting.length === 1 ? "request" : "requests"} waiting · Updated `}
           <LocalClock iso={new Date(nowMs).toISOString()} />
@@ -62,7 +75,7 @@ export default async function TodayPage() {
         <Section title="Needs a look" aside={<span className="muted">Worst first</span>}>
           <ul className="today-list">
             {needLook.map((row) => (
-              <li key={row.siteId} className="today-item">
+              <li key={row.siteId} className={`today-item today-item--${row.state}`}>
                 <div className="today-item__main">
                   <p className="today-item__title">
                     {row.client}
@@ -75,13 +88,28 @@ export default async function TodayPage() {
                     {row.reasons.length === 0 ? "Nothing to say beyond the state." : row.reasons.slice(0, 3).map(asSentence).join(" ")}
                     {row.reasons.length > 3 ? ` And ${row.reasons.length - 3} more.` : ""}
                   </p>
-                  <p className="today-item__meta">
-                    {row.commissionedAtUtc ? `Day ${liveDay(row.commissionedAtUtc, nowMs)}. ` : ""}
-                    {boxWords(row.box, nowMs)} Last reading {row.lastReadingAtUtc ? <Ago iso={row.lastReadingAtUtc} /> : "none yet"}.
-                    {row.openAlerts.actNow + row.openAlerts.checkToday > 0
-                      ? ` Open: ${[row.openAlerts.actNow > 0 ? `${row.openAlerts.actNow} Act now` : "", row.openAlerts.checkToday > 0 ? `${row.openAlerts.checkToday} Check today` : ""].filter(Boolean).join(", ")}.`
-                      : ""}
-                  </p>
+                  <dl className="today-facts">
+                    {row.commissionedAtUtc ? (
+                      <div>
+                        <dt>Live</dt>
+                        <dd>{`Day ${liveDay(row.commissionedAtUtc, nowMs)}`}</dd>
+                      </div>
+                    ) : null}
+                    <div>
+                      <dt>Box</dt>
+                      <dd>{boxWords(row.box, nowMs)}</dd>
+                    </div>
+                    <div>
+                      <dt>Last reading</dt>
+                      <dd>{row.lastReadingAtUtc ? <Ago iso={row.lastReadingAtUtc} /> : "None yet"}</dd>
+                    </div>
+                    {row.openAlerts.actNow + row.openAlerts.checkToday > 0 ? (
+                      <div>
+                        <dt>Open</dt>
+                        <dd>{[row.openAlerts.actNow > 0 ? `${row.openAlerts.actNow} Act now` : "", row.openAlerts.checkToday > 0 ? `${row.openAlerts.checkToday} Check today` : ""].filter(Boolean).join(", ")}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
                 </div>
                 <OpenForSetupButton tenantId={row.clientId} name={row.client} label="Open account" primary />
               </li>

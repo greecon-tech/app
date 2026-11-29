@@ -1,6 +1,7 @@
 "use client";
 
 import { PointerEvent, useRef, useState } from "react";
+import { MIN_POINTS_FOR_A_LINE } from "../lib/chart-rules";
 
 export interface TimeSeriesPoint {
   timestampUtc: string;
@@ -33,6 +34,24 @@ export function TimeSeriesChart({ title, unit, data, color = "var(--accent-stron
           <strong>{title}</strong>
         </div>
         <div className="empty-state">No data yet for this period</div>
+      </div>
+    );
+  }
+
+  if (data.length < MIN_POINTS_FOR_A_LINE) {
+    const first = data[0] as TimeSeriesPoint;
+    const newest = data[data.length - 1] as TimeSeriesPoint;
+    return (
+      <div className="chart-card chart-card--short">
+        <div className="chart-card__header">
+          <strong>{title}</strong>
+          <span className="chart-card__latest">
+            {formatValue(newest.value)} <small>{unit}</small>
+          </span>
+        </div>
+        <p className="chart-card__short">
+          {data.length === 1 ? "One reading so far" : `${data.length} readings so far`}, the first at {formatTime(first)}. The line is drawn once there are a few more.
+        </p>
       </div>
     );
   }
