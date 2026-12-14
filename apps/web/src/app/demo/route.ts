@@ -4,13 +4,13 @@ import { visitorHeaders } from "../../lib/visitor";
 
 const API_BASE_URL = process.env.GREECON_API_URL ?? "http://localhost:4000";
 
-// The address a visitor can scan or click to look around, with no account: it opens the published demo account (simulated data, one shared
+// The address a visitor can scan or click to look around, with no account: it opens the published view-only demo account (a "viewer": it can look, not change; simulated data, one shared
 // login that holds nothing real; see docs/launch/04-sales-kit.md) for them. The demo banner on every page says the numbers are simulated.
 // The login is read from the server's own environment, so it can be changed or switched off (set GREECON_DEMO_ENABLED=0) without a release.
 export async function GET(request: NextRequest): Promise<NextResponse> {
   const back = (path: string) => NextResponse.redirect(new URL(path, request.url));
   if (process.env.GREECON_DEMO_ENABLED === "0") return back("/login");
-  const email = process.env.GREECON_DEMO_EMAIL ?? "demo@greecon.earth";
+  const email = process.env.GREECON_DEMO_EMAIL ?? "demo-viewer@greecon.earth";
   const password = process.env.GREECON_DEMO_PASSWORD ?? "demo123";
   try {
     const response = await fetch(`${API_BASE_URL}/auth/login`, {
