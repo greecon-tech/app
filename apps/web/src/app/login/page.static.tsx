@@ -2,13 +2,15 @@
 // export has no server, so there is nothing to log in against — each of the five role builds is
 // simply "logged in" as that build's role already (GREECON_DEMO_ROLE). This page exists there
 // purely as a preview of what the real login screen looks like, not a functioning form.
+import { AuthBrand } from "../../components/AuthBrand";
+
 export const metadata = { title: "Sign in" };
 
 export default function LoginPage() {
   return (
-    <main className="login-page">
+    <main className="login-page login-page--split">
+      <AuthBrand />
       <section className="login-panel" aria-label="Secure access">
-        <img src={`${process.env.NEXT_BASE_PATH ?? ""}/greecon-logo.svg`} alt="Greecon" width="32" height="45" />
         <div>
           <p className="eyebrow">Secure platform access</p>
           <h1>Greecon Platform</h1>

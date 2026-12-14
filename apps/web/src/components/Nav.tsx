@@ -75,7 +75,7 @@ export function Nav({ role, audience = "client", requestsWaiting = 0 }: { role: 
   return (
     <nav className="main-nav" aria-label="Sections">
       {entries.map((entry) => (
-        <Link href={entry.href} key={entry.label} aria-current={entry === current ? "page" : undefined}>
+        <Link href={entry.href} key={entry.label} data-label={entry.label} aria-current={entry === current ? "page" : undefined}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             {icons[entry.icon]}
           </svg>

@@ -42,7 +42,7 @@ export function QuickFindButton({ variant }: { variant: "sidebar" | "bar" }) {
   }, []);
 
   return (
-    <button type="button" className={`find-button find-button--${variant}`} onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+    <button type="button" className={`find-button find-button--${variant}`} data-label="Search" onClick={() => window.dispatchEvent(new Event(OPEN_EVENT))} aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
       <Magnifier />
       <span className={variant === "bar" ? "visually-hidden" : "find-button__label"}>Search</span>
       {variant === "sidebar" && hint ? <kbd>{hint}</kbd> : null}

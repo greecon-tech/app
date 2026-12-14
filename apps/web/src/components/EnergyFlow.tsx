@@ -54,6 +54,47 @@ function present(link: FlowLink): boolean {
 
 const LABEL: Record<FlowSpoke, string> = { solar: "Solar", grid: "Grid", battery: "Battery", site: "Site use" };
 
+// The room each node and the words beside it take, in the drawing's own units, so that the picture can be cropped to what is on it:
+// a site with only solar and a grid connection is not drawn in one corner of a canvas made for four spokes, with the rest left empty.
+// The widths are estimated from the number of characters (the words are short and set in the page's own font), and the drawing
+// overflows rather than clips, so an estimate that is a little short costs a few pixels of margin and never a cut word.
+type Box = { x0: number; y0: number; x1: number; y1: number };
+const MARGIN = 8;
+
+function textWidth(link: FlowLink): number {
+  const sub = caption(link);
+  return Math.max(LABEL[link.spoke].length * 12.5 * 0.55, valueText(link).length * 16 * 0.6, (sub?.length ?? 0) * 12 * 0.55);
+}
+
+function extentOf(link: FlowLink): Box {
+  const n = NODE[link.spoke];
+  const width = textWidth(link);
+  const hasSub = caption(link) !== undefined;
+  if (link.spoke === "grid" || link.spoke === "site") {
+    // The words sit centred under the node.
+    const half = Math.max(RADIUS + 2, width / 2);
+    const labelY = n.y + RADIUS + 18;
+    return { x0: n.x - half, x1: n.x + half, y0: n.y - RADIUS - 2, y1: labelY + (hasSub ? 36 : 19) + 4 };
+  }
+  // The words sit to the right of the node.
+  const labelY = n.y - 6;
+  return {
+    x0: n.x - RADIUS - 2,
+    x1: n.x + RADIUS + 12 + width + 4,
+    y0: n.y - RADIUS - 2,
+    y1: Math.max(n.y + RADIUS + 2, labelY + (hasSub ? 36 : 19) + 4)
+  };
+}
+
+function viewBoxFor(links: readonly FlowLink[]): { x: number; y: number; width: number; height: number } {
+  const boxes: Box[] = [...links.map(extentOf), { x0: HUB.x - HUB_CLEARANCE, x1: HUB.x + HUB_CLEARANCE, y0: HUB.y - HUB_CLEARANCE, y1: HUB.y + HUB_CLEARANCE }];
+  const x0 = Math.min(...boxes.map((box) => box.x0)) - MARGIN;
+  const y0 = Math.min(...boxes.map((box) => box.y0)) - MARGIN;
+  const x1 = Math.max(...boxes.map((box) => box.x1)) + MARGIN;
+  const y1 = Math.max(...boxes.map((box) => box.y1)) + MARGIN;
+  return { x: Math.floor(x0), y: Math.floor(y0), width: Math.ceil(x1 - x0), height: Math.ceil(y1 - y0) };
+}
+
 function caption(link: FlowLink): string | undefined {
   if (link.status === "out_of_date") return link.ageSeconds !== undefined ? `${describeAge(link.ageSeconds)} old` : "out of date";
   switch (link.spoke) {
@@ -161,13 +202,15 @@ function Node({ link }: { link: FlowLink }) {
   );
 }
 
-export function EnergyFlow({ flow, siteName }: { flow: EnergyFlowView; siteName?: string }) {
+/** `beside` puts the words beside the drawing on a wide screen, for a picture that has the page (or its card) to itself. */
+export function EnergyFlow({ flow, siteName, beside = false }: { flow: EnergyFlowView; siteName?: string; beside?: boolean }) {
   if (!flow.hasEnergy) return null;
   const spokes = (["solar", "grid", "battery", "site"] as const).filter((spoke) => present(flow.links[spoke]));
   const animate = flow.state !== "unknown";
+  const box = viewBoxFor(spokes.map((spoke) => flow.links[spoke]));
 
   return (
-    <figure className="energy-flow" aria-label={siteName ? `Energy flow at ${siteName}` : "Energy flow"}>
+    <figure className={beside ? "energy-flow energy-flow--beside" : "energy-flow"} aria-label={siteName ? `Energy flow at ${siteName}` : "Energy flow"}>
       <figcaption className="energy-flow__caption">
         <p className="energy-flow__headline">
           {flow.headline}
@@ -175,7 +218,13 @@ export function EnergyFlow({ flow, siteName }: { flow: EnergyFlowView; siteName?
         </p>
         {flow.detail ? <p className="muted">{flow.detail}</p> : null}
       </figcaption>
-      <svg className="energy-flow__diagram" viewBox="0 0 420 300" aria-hidden="true" focusable="false">
+      <svg
+        className="energy-flow__diagram"
+        viewBox={`${box.x} ${box.y} ${box.width} ${box.height}`}
+        style={{ ["--ef-width" as string]: box.width }}
+        aria-hidden="true"
+        focusable="false"
+      >
         {spokes
           // A battery known only by its level has no line: nothing is measured to say which way it flows.
           .filter((spoke) => !(flow.links[spoke].direction === "unknown" && flow.links[spoke].status === "current"))
@@ -207,7 +256,7 @@ export function EnergyFlows({ entries }: { entries: Array<{ siteId: string; site
       {entries.map((entry) => (
         <div key={entry.siteId} className="panel energy-flows__item">
           {several ? <h3 className="energy-flows__site">{entry.siteName}</h3> : null}
-          <EnergyFlow flow={entry.flow} siteName={entry.siteName} />
+          <EnergyFlow flow={entry.flow} siteName={entry.siteName} beside={!several} />
         </div>
       ))}
     </div>

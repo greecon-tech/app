@@ -68,6 +68,7 @@ last column has happened yet. (Sources: the report named in brackets.)
 | Online water-quality probes | Registry entries [water H] | A permit or customer with a membrane plant or reuse requires them |
 | Reuse-class records | A class field and plan document [water H] | Albania adopts reuse classes or a permit requires them |
 | Per-zone configuration and sensor metadata | Zone profile and depth, calibration, soil [agriculture B3] | Built first for the farmer segment, after the hotel beachhead |
+| A site kind for crops grown under solar panels (agrivoltaic) | A site template that joins the solar and grid kit units with the farm's soil, weather and water points; no new kind of reading, so no change to the 16 | A signed customer grows under a plant and cannot be described by one kind. Until then: a blank site, with the farm and the solar equipment added by hand in **Equipment and readings** (not walked end to end as a journey) |
 | ET-based irrigation advice | Derived crop water use per zone beside the sensor [agriculture H] | Farmers with few sensors, or disagreement between ET and soil trends logged over a season |
 | Fertigation, per-zone valves, greenhouse climate | Read-only points first; a write adapter behind approval [agriculture H] | A pilot with an agronomist and hard interlocks |
 | Energy counters and KPIs; inverter profiles | A per-device profile (scale, sign, word order, address base), protocol-neutral driver interface [energy C, H] | The first pilot site with a solar plant |

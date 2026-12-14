@@ -47,6 +47,8 @@
 #     Actions). The twin explains the rules and says the demo sends nobody a message.
 #   export/[kind]/route.ts  — the download route: it reads the person's session on each request, which a
 #     static export cannot. The twin has no routes at all (the demo makes no files).
+#   demo/route.ts           — the no-account entrance of the live platform: signs the shared demo account in and sets cookies, which a static
+#     export cannot. The twin just points back to the demo's own start page.
 #   today/page.tsx, platform/requests/page.tsx, platform/team/page.tsx — Greecon's team pages. They read the
 #     team's own session and call Server Actions; the demo has no Greecon team, so the twins just say so.
 set -e
@@ -81,6 +83,7 @@ src/app/sites/new/page.tsx
 src/app/ack/[token]/page.tsx
 src/app/settings/people/page.tsx
 src/app/export/[kind]/route.ts
+src/app/demo/route.ts
 src/components/Shell.tsx
 "
 

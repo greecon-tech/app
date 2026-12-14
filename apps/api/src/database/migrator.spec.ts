@@ -51,6 +51,11 @@ describe.skipIf(!testDatabaseUrl)("migration ledger (real PostgreSQL)", () => {
       expect(await founderHash(pool)).toBeNull();
       const demo = await pool.query<{ password_hash: string | null }>("SELECT password_hash FROM users WHERE email = 'demo@greecon.earth'");
       expect(demo.rows[0]?.password_hash).toBeTruthy();
+      // The no-account entrance signs in as a view-only login, never as the operator one.
+      const viewer = await pool.query<{ role: string }>(
+        "SELECT m.role FROM memberships m JOIN users u ON u.id = m.user_id WHERE u.email = 'demo-viewer@greecon.earth'"
+      );
+      expect(viewer.rows.map((row) => row.role)).toEqual(["viewer"]);
     });
   }, 60_000);
 
@@ -123,6 +128,7 @@ describe.skipIf(!testDatabaseUrl)("migration ledger (real PostgreSQL)", () => {
       // The database as it was before this migration, with what an early version let someone add by hand.
       const dir = copyOfMigrations();
       rmSync(join(dir, "019_clean_published_demo.sql"));
+      rmSync(join(dir, "020_demo_viewer_login.sql"));
       await runMigrations(pool, dir);
 
       const DEMO = "11111111-1111-4111-8111-111111111111";

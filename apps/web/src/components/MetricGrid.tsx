@@ -5,7 +5,10 @@ export function MetricGrid({ metrics }: { metrics: Metric[] }) {
   return (
     <section className="metric-grid" aria-label="Operational metrics">
       {metrics.map((metric, index) => (
-        <article className={`metric-card metric-card--${metric.size ?? "medium"}${metric.stale ? " metric-card--stale" : ""}`} key={`${metric.label}-${index}`}>
+        <article
+          className={`metric-card metric-card--${metric.size ?? "medium"}${metric.stale ? " metric-card--stale" : ""}${/\d/.test(metric.value) ? "" : " metric-card--word"}`}
+          key={`${metric.label}-${index}`}
+        >
           <div className="metric-card__header">
             <p>{metric.label}</p>
             {metric.status ? <StatusBadge status={metric.status} /> : null}

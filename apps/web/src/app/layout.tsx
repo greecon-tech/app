@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Serif } from "next/font/google";
+import { SIDEBAR_SCRIPT } from "../lib/sidebar";
 import "./globals.css";
 
 // The one typeface in the Greecon brand (docs/06-frontend-design-system.md) — the CSS already
@@ -42,7 +43,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={plexSerif.variable}>
+    // suppressHydrationWarning: the script below may set one attribute on <html> (the side bar folded) before React sees the page, which is the point of it.
+    <html lang="en" className={plexSerif.variable} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: SIDEBAR_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

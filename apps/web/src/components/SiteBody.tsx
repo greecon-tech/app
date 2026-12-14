@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { EnergyFlowView, GREECON_PUBLIC_EMAILS, HEALTH_LABELS, SiteHealth, valuePoints } from "@greecon/shared";
+import { EnergyFlowView, GREECON_PUBLIC_EMAILS, HEALTH_LABELS, isStateReading, SiteHealth, valuePoints } from "@greecon/shared";
 import { AlertRow, partitionAlerts } from "../lib/alerts";
+import { MIN_POINTS_FOR_A_LINE } from "../lib/chart-rules";
 import { equipmentKind } from "../lib/equipment";
 import { priorityWord } from "../lib/health";
 import { readingLabel, readingMetric, ReadingView } from "../lib/readings";
@@ -61,15 +62,20 @@ export function SiteBody({
 }) {
   const { site } = detail;
   const historyByPointId = groupByPointId([...history]);
-  // One chart per readable point this site actually has — a write-only command point has no meaningful trend to plot. Each point
-  // has its own line: two tanks are two charts, never one that jumps between them.
-  const trendPoints = detail.points.filter((point) => point.capability !== "write");
+  // One chart per readable point this site actually has — a write-only command point has no meaningful trend to plot, and neither
+  // does an on/off one (a pump is running or it is not: that is said in words under "Readings now", not as a line between 0 and 1).
+  // Each point has its own line: two tanks are two charts, never one that jumps between them.
+  const trendPoints = detail.points.filter((point) => point.capability !== "write" && !isStateReading(point.canonicalName, point.unit));
   const { active, cleared } = partitionAlerts(detail.alerts, 5);
   const siteNames = new Map([[site.id, site.name]]);
   const { shown, rest } = splitReadings(buildMetrics(detail));
   const hasValue = detail.points.some((point) => (valuePoints as readonly string[]).includes(point.canonicalName));
   // Before the first reading there is nothing to draw: the page says so once, and what happens next, instead of six empty charts.
   const waiting = detail.latestTelemetry.length === 0;
+  // And just after, when no point has the few readings a line needs: said once as well, not as six cards that each say the same.
+  const trendsShown = trendPoints.slice(0, TRENDS_SHOWN);
+  const longestSeries = Math.max(0, ...trendsShown.map((point) => historyByPointId.get(point.id)?.length ?? 0));
+  const tooEarlyForTrends = trendsShown.length > 0 && longestSeries > 0 && longestSeries < MIN_POINTS_FOR_A_LINE;
 
   return (
     <>
@@ -82,7 +88,7 @@ export function SiteBody({
       ) : null}
       {detail.energyFlow?.hasEnergy ? (
         <Section title="Energy now">
-          <EnergyFlow flow={detail.energyFlow} siteName={site.name} />
+          <EnergyFlow flow={detail.energyFlow} siteName={site.name} beside />
         </Section>
       ) : null}
       {hasValue && valueBlock ? (
@@ -105,10 +111,15 @@ export function SiteBody({
       <Section title="Trends" aside={<Link href={`/analytics?siteId=${site.id}`}>All trends</Link>}>
         {trendPoints.length === 0 || (waiting && history.length === 0) ? (
           <div className="empty-state">Nothing to chart yet. Charts appear when the site&apos;s readings start to arrive.</div>
+        ) : tooEarlyForTrends ? (
+          <div className="empty-state">
+            {longestSeries === 1 ? "The box has sent one reading for each so far." : `The box has sent ${longestSeries} readings for each so far.`} A trend needs a few more to draw a line: the charts appear here as
+            they arrive.
+          </div>
         ) : (
           <>
             <div className="chart-grid">
-              {trendPoints.slice(0, TRENDS_SHOWN).map((point) => (
+              {trendsShown.map((point) => (
                 <TimeSeriesChart key={point.id} title={point.label} unit={point.unit} data={historyByPointId.get(point.id) ?? []} />
               ))}
             </div>
