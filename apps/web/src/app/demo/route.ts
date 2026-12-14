@@ -8,7 +8,12 @@ const API_BASE_URL = process.env.GREECON_API_URL ?? "http://localhost:4000";
 // login that holds nothing real; see docs/launch/04-sales-kit.md) for them. The demo banner on every page says the numbers are simulated.
 // The login is read from the server's own environment, so it can be changed or switched off (set GREECON_DEMO_ENABLED=0) without a release.
 export async function GET(request: NextRequest): Promise<NextResponse> {
-  const back = (path: string) => NextResponse.redirect(new URL(path, request.url));
+  // Behind the host's proxy the request's own address is the server's internal one (localhost), so the public address is read from the
+  // headers the proxy adds; with none (a laptop) the request's own address is right.
+  const host = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+  const proto = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ?? "https";
+  const origin = host ? `${proto}://${host}` : request.nextUrl.origin;
+  const back = (path: string) => NextResponse.redirect(new URL(path, origin));
   if (process.env.GREECON_DEMO_ENABLED === "0") return back("/login");
   const email = process.env.GREECON_DEMO_EMAIL ?? "demo-viewer@greecon.earth";
   const password = process.env.GREECON_DEMO_PASSWORD ?? "demo123";
